@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Buttons and toggles | WonderMayank Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f1ff;--ink:#213a66;--blue:#2f6be0;--up:8px 8px 18px #c2d3ef,-8px -8px 18px #fff;--sm:4px 4px 9px #c2d3ef,-4px -4px 9px #fff;--in:inset 4px 4px 9px #c2d3ef,inset -4px -4px 9px #fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 20px 60px}
+h1{font:600 clamp(30px,5vw,44px)/1.2 Fredoka,sans-serif;margin:20px 0}
+h3{font:600 18px Fredoka,sans-serif;margin:14px 4px 10px}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:var(--bg);color:var(--ink);box-shadow:var(--sm);font:700 14px Nunito,sans-serif;cursor:pointer;text-decoration:none}
+.pill:active,.pill.on{box-shadow:var(--in);color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.bar,.row{display:flex;flex-wrap:wrap;gap:12px}
+input{flex:1;min-width:200px;border:0;border-radius:99px;box-shadow:var(--in);background:none;padding:12px 20px;font:inherit;color:inherit}
+#grid{display:grid;gap:26px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));margin-top:28px}
+.card{border-radius:28px;padding:16px;box-shadow:var(--up)}
+iframe{width:100%;height:260px;border:0;border-radius:18px;box-shadow:var(--in)}
+</style>
+</head>
+<body>
+<main>
+<a class="pill" href="index.html">Back to library</a>
+<h1>Buttons and toggles ☁️</h1>
+<div class="bar"><input id="q" type="search" placeholder="Search by name" aria-label="Search by name">
+<button class="pill on">All</button><button class="pill">Buttons</button><button class="pill">Toggles</button></div>
+<p id="count" aria-live="polite"></p>
+<div id="grid"></div>
+</main>
+<script src="data/buttons.js"></script>
+<script>
+const page=i=>{
+  const js=`(()=>{${WM.engines[i.engine]||''}\n${i.code}\n})();`.replace(/<\/script/gi,'<\\/script');
+  const css=i.css||`html,body{margin:0;height:100%}${i.tag}{display:block;width:100%;height:100%}`;
+  return `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style>${i.tag?`<${i.tag}></${i.tag}>`:i.html}<scr`+`ipt>${js}</scr`+`ipt>`;
+};
+const seen=new IntersectionObserver(es=>es.forEach(e=>{
+  const f=e.target;
+  if(e.isIntersecting){if(!f.srcdoc)f.srcdoc=page(f.item)}else f.removeAttribute('srcdoc');
+}),{rootMargin:'300px'});
+const cards=WM.items.map(i=>{
+  const c=document.createElement('article');c.className='card';
+  c.innerHTML='<iframe sandbox="allow-scripts"></iframe><h3></h3><div class="row"><button class="pill">Copy code</button><button class="pill">Download .html</button><button class="pill">Replay</button></div>';
+  const f=c.querySelector('iframe'),[copy,down,again]=c.querySelectorAll('button');
+  f.item=i;if(i.h)f.style.height=i.h+'px';f.title=c.querySelector('h3').textContent=i.name;
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(page(i));copy.textContent='Copied!'}catch{copy.textContent='Copy blocked'}setTimeout(()=>copy.textContent='Copy code',1500)};
+  down.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([page(i)],{type:'text/html'}));a.download=(i.tag||i.name.replace(/\W+/g,'-').toLowerCase())+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  again.onclick=()=>f.srcdoc=page(i);
+  grid.append(c);seen.observe(f);
+  return [c,i];
+});
+let group='All';
+const tabs=document.querySelectorAll('.bar button');
+function filter(){
+  let n=0;
+  cards.forEach(([c,i])=>{c.hidden=!((group==='All'||i.group===group)&&i.name.toLowerCase().includes(q.value.toLowerCase()));if(!c.hidden)n++});
+  count.textContent=n?n+' cuties showing':'Nothing found. Try another name.';
+}
+tabs.forEach(b=>b.onclick=()=>{group=b.textContent;tabs.forEach(x=>x.classList.toggle('on',x===b));filter()});
+q.oninput=filter;filter();
+</script>
+</body>
+</html>
